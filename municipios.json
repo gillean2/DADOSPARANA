@@ -1,1227 +1,1997 @@
-{
-  "nbformat": 4,
-  "nbformat_minor": 0,
-  "metadata": {
-    "colab": {
-      "provenance": []
-    },
-    "kernelspec": {
-      "name": "python3",
-      "display_name": "Python 3"
-    },
-    "language_info": {
-      "name": "python"
-    }
+[
+  {
+    "Municipio": "Curitiba (PR)",
+    "Populacao": 1830795,
+    "Posicao": 1
   },
-  "cells": [
-    {
-      "cell_type": "code",
-      "execution_count": null,
-      "metadata": {
-        "id": "mHNrGf-UQrgO"
-      },
-      "outputs": [],
-      "source": [
-        "\n",
-        "import pandas as pd\n",
-        "import matplotlib.pyplot as plt\n",
-        "\n",
-        "print(\"LABORATÓRIO DE DADOS DO PARANÁ\")\n",
-        "print(\"Projeto de análise populacional\")\n"
-      ]
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "from google.colab import files\n",
-        "\n",
-        "arquivo = files.upload()\n",
-        "\n",
-        "nome_arquivo = next(iter(arquivo))\n",
-        "\n",
-        "dados = pd.read_excel(nome_arquivo)\n",
-        "\n",
-        "print(dados.head())\n",
-        "print(\"Linhas encontradas:\", len(dados))\n"
-      ],
-      "metadata": {
-        "colab": {
-          "base_uri": "https://localhost:8080/",
-          "height": 377
-        },
-        "id": "t6LMDIHTQ4OP",
-        "outputId": "25f89f50-9073-4750-e83d-ad741e0b10c3"
-      },
-      "execution_count": 29,
-      "outputs": [
-        {
-          "data": {
-            "text/html": [
-              "\n",
-              "     <input type=\"file\" id=\"files-75706de9-12d7-4544-9a2c-b2fb43981a28\" name=\"files[]\" multiple disabled\n",
-              "        style=\"border:none\" />\n",
-              "     <output id=\"result-75706de9-12d7-4544-9a2c-b2fb43981a28\">\n",
-              "      Upload widget is only available when the cell has been executed in the\n",
-              "      current browser session. Please rerun this cell to enable.\n",
-              "      </output>\n",
-              "      <script>// Copyright 2017 Google LLC\n",
-              "//\n",
-              "// Licensed under the Apache License, Version 2.0 (the \"License\");\n",
-              "// you may not use this file except in compliance with the License.\n",
-              "// You may obtain a copy of the License at\n",
-              "//\n",
-              "//      http://www.apache.org/licenses/LICENSE-2.0\n",
-              "//\n",
-              "// Unless required by applicable law or agreed to in writing, software\n",
-              "// distributed under the License is distributed on an \"AS IS\" BASIS,\n",
-              "// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n",
-              "// See the License for the specific language governing permissions and\n",
-              "// limitations under the License.\n",
-              "\n",
-              "/**\n",
-              " * @fileoverview Helpers for google.colab Python module.\n",
-              " */\n",
-              "(function(scope) {\n",
-              "function span(text, styleAttributes = {}) {\n",
-              "  const element = document.createElement('span');\n",
-              "  element.textContent = text;\n",
-              "  for (const key of Object.keys(styleAttributes)) {\n",
-              "    element.style[key] = styleAttributes[key];\n",
-              "  }\n",
-              "  return element;\n",
-              "}\n",
-              "\n",
-              "// Max number of bytes which will be uploaded at a time.\n",
-              "const MAX_PAYLOAD_SIZE = 100 * 1024;\n",
-              "\n",
-              "function _uploadFiles(inputId, outputId) {\n",
-              "  const steps = uploadFilesStep(inputId, outputId);\n",
-              "  const outputElement = document.getElementById(outputId);\n",
-              "  // Cache steps on the outputElement to make it available for the next call\n",
-              "  // to uploadFilesContinue from Python.\n",
-              "  outputElement.steps = steps;\n",
-              "\n",
-              "  return _uploadFilesContinue(outputId);\n",
-              "}\n",
-              "\n",
-              "// This is roughly an async generator (not supported in the browser yet),\n",
-              "// where there are multiple asynchronous steps and the Python side is going\n",
-              "// to poll for completion of each step.\n",
-              "// This uses a Promise to block the python side on completion of each step,\n",
-              "// then passes the result of the previous step as the input to the next step.\n",
-              "function _uploadFilesContinue(outputId) {\n",
-              "  const outputElement = document.getElementById(outputId);\n",
-              "  const steps = outputElement.steps;\n",
-              "\n",
-              "  const next = steps.next(outputElement.lastPromiseValue);\n",
-              "  return Promise.resolve(next.value.promise).then((value) => {\n",
-              "    // Cache the last promise value to make it available to the next\n",
-              "    // step of the generator.\n",
-              "    outputElement.lastPromiseValue = value;\n",
-              "    return next.value.response;\n",
-              "  });\n",
-              "}\n",
-              "\n",
-              "/**\n",
-              " * Generator function which is called between each async step of the upload\n",
-              " * process.\n",
-              " * @param {string} inputId Element ID of the input file picker element.\n",
-              " * @param {string} outputId Element ID of the output display.\n",
-              " * @return {!Iterable<!Object>} Iterable of next steps.\n",
-              " */\n",
-              "function* uploadFilesStep(inputId, outputId) {\n",
-              "  const inputElement = document.getElementById(inputId);\n",
-              "  inputElement.disabled = false;\n",
-              "\n",
-              "  const outputElement = document.getElementById(outputId);\n",
-              "  outputElement.innerHTML = '';\n",
-              "\n",
-              "  const pickedPromise = new Promise((resolve) => {\n",
-              "    inputElement.addEventListener('change', (e) => {\n",
-              "      resolve(e.target.files);\n",
-              "    });\n",
-              "  });\n",
-              "\n",
-              "  const cancel = document.createElement('button');\n",
-              "  inputElement.parentElement.appendChild(cancel);\n",
-              "  cancel.textContent = 'Cancel upload';\n",
-              "  const cancelPromise = new Promise((resolve) => {\n",
-              "    cancel.onclick = () => {\n",
-              "      resolve(null);\n",
-              "    };\n",
-              "  });\n",
-              "\n",
-              "  // Wait for the user to pick the files.\n",
-              "  const files = yield {\n",
-              "    promise: Promise.race([pickedPromise, cancelPromise]),\n",
-              "    response: {\n",
-              "      action: 'starting',\n",
-              "    }\n",
-              "  };\n",
-              "\n",
-              "  cancel.remove();\n",
-              "\n",
-              "  // Disable the input element since further picks are not allowed.\n",
-              "  inputElement.disabled = true;\n",
-              "\n",
-              "  if (!files) {\n",
-              "    return {\n",
-              "      response: {\n",
-              "        action: 'complete',\n",
-              "      }\n",
-              "    };\n",
-              "  }\n",
-              "\n",
-              "  for (const file of files) {\n",
-              "    const li = document.createElement('li');\n",
-              "    li.append(span(file.name, {fontWeight: 'bold'}));\n",
-              "    li.append(span(\n",
-              "        `(${file.type || 'n/a'}) - ${file.size} bytes, ` +\n",
-              "        `last modified: ${\n",
-              "            file.lastModifiedDate ? file.lastModifiedDate.toLocaleDateString() :\n",
-              "                                    'n/a'} - `));\n",
-              "    const percent = span('0% done');\n",
-              "    li.appendChild(percent);\n",
-              "\n",
-              "    outputElement.appendChild(li);\n",
-              "\n",
-              "    const fileDataPromise = new Promise((resolve) => {\n",
-              "      const reader = new FileReader();\n",
-              "      reader.onload = (e) => {\n",
-              "        resolve(e.target.result);\n",
-              "      };\n",
-              "      reader.readAsArrayBuffer(file);\n",
-              "    });\n",
-              "    // Wait for the data to be ready.\n",
-              "    let fileData = yield {\n",
-              "      promise: fileDataPromise,\n",
-              "      response: {\n",
-              "        action: 'continue',\n",
-              "      }\n",
-              "    };\n",
-              "\n",
-              "    // Use a chunked sending to avoid message size limits. See b/62115660.\n",
-              "    let position = 0;\n",
-              "    do {\n",
-              "      const length = Math.min(fileData.byteLength - position, MAX_PAYLOAD_SIZE);\n",
-              "      const chunk = new Uint8Array(fileData, position, length);\n",
-              "      position += length;\n",
-              "\n",
-              "      const base64 = btoa(String.fromCharCode.apply(null, chunk));\n",
-              "      yield {\n",
-              "        response: {\n",
-              "          action: 'append',\n",
-              "          file: file.name,\n",
-              "          data: base64,\n",
-              "        },\n",
-              "      };\n",
-              "\n",
-              "      let percentDone = fileData.byteLength === 0 ?\n",
-              "          100 :\n",
-              "          Math.round((position / fileData.byteLength) * 100);\n",
-              "      percent.textContent = `${percentDone}% done`;\n",
-              "\n",
-              "    } while (position < fileData.byteLength);\n",
-              "  }\n",
-              "\n",
-              "  // All done.\n",
-              "  yield {\n",
-              "    response: {\n",
-              "      action: 'complete',\n",
-              "    }\n",
-              "  };\n",
-              "}\n",
-              "\n",
-              "scope.google = scope.google || {};\n",
-              "scope.google.colab = scope.google.colab || {};\n",
-              "scope.google.colab._files = {\n",
-              "  _uploadFiles,\n",
-              "  _uploadFilesContinue,\n",
-              "};\n",
-              "})(self);\n",
-              "</script> "
-            ],
-            "text/plain": [
-              "<IPython.core.display.HTML object>"
-            ]
-          },
-          "metadata": {},
-          "output_type": "display_data"
-        },
-        {
-          "ename": "TypeError",
-          "evalue": "'NoneType' object is not subscriptable",
-          "output_type": "error",
-          "traceback": [
-            "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
-            "\u001b[0;31mTypeError\u001b[0m                                 Traceback (most recent call last)",
-            "\u001b[0;32m/tmp/ipykernel_7733/138740279.py\u001b[0m in \u001b[0;36m<cell line: 0>\u001b[0;34m()\u001b[0m\n\u001b[1;32m      1\u001b[0m \u001b[0;32mfrom\u001b[0m \u001b[0mgoogle\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mcolab\u001b[0m \u001b[0;32mimport\u001b[0m \u001b[0mfiles\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m      2\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m----> 3\u001b[0;31m \u001b[0marquivo\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mfiles\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mupload\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m      4\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m      5\u001b[0m \u001b[0mnome_arquivo\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mnext\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0miter\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0marquivo\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
-            "\u001b[0;32m/usr/local/lib/python3.13/dist-packages/google/colab/files.py\u001b[0m in \u001b[0;36mupload\u001b[0;34m(target_dir)\u001b[0m\n\u001b[1;32m     67\u001b[0m   \"\"\"\n\u001b[1;32m     68\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m---> 69\u001b[0;31m   \u001b[0muploaded_files\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0m_upload_files\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mmultiple\u001b[0m\u001b[0;34m=\u001b[0m\u001b[0;32mTrue\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m     70\u001b[0m   \u001b[0;31m# Mapping from original filename to filename as saved locally.\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m     71\u001b[0m   \u001b[0mlocal_filenames\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mdict\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
-            "\u001b[0;32m/usr/local/lib/python3.13/dist-packages/google/colab/files.py\u001b[0m in \u001b[0;36m_upload_files\u001b[0;34m(multiple)\u001b[0m\n\u001b[1;32m    166\u001b[0m   \u001b[0mfiles\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0m_collections\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mdefaultdict\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mbytes\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    167\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 168\u001b[0;31m   \u001b[0;32mwhile\u001b[0m \u001b[0mresult\u001b[0m\u001b[0;34m[\u001b[0m\u001b[0;34m'action'\u001b[0m\u001b[0;34m]\u001b[0m \u001b[0;34m!=\u001b[0m \u001b[0;34m'complete'\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m    169\u001b[0m     result = _output.eval_js(\n\u001b[1;32m    170\u001b[0m         'google.colab._files._uploadFilesContinue(\"{output_id}\")'.format(\n",
-            "\u001b[0;31mTypeError\u001b[0m: 'NoneType' object is not subscriptable"
-          ]
-        }
-      ]
-    },
-    {
-      "cell_type": "code",
-      "source": [],
-      "metadata": {
-        "id": "sOkxl1SOUQeb"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [],
-      "metadata": {
-        "id": "cpfheS72USxY"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# Conferir a estrutura da planilha\n",
-        "\n",
-        "print(\"COLUNAS:\")\n",
-        "print(dados.columns.tolist())\n",
-        "\n",
-        "print(\"\\nPRIMEIRAS 15 LINHAS:\")\n",
-        "display(dados.head(15))\n",
-        "\n",
-        "print(\"\\nMUNICÍPIOS DO PARANÁ:\")\n",
-        "parana = dados[\n",
-        "    dados.iloc[:, 0].astype(str).str.contains(\"(PR)\", regex=False)\n",
-        "]\n",
-        "\n",
-        "display(parana.head(15))\n",
-        "\n",
-        "print(\"\\nTotal de registros encontrados:\", len(parana))\n"
-      ],
-      "metadata": {
-        "id": "L0h4wRsgSse_"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "print(\"Teste do Laboratório do Paraná!\")\n",
-        "\n",
-        "print(\"Total de linhas:\", len(dados))\n",
-        "\n",
-        "print(\"Colunas:\", dados.shape[1])\n"
-      ],
-      "metadata": {
-        "id": "GftM4O0rTr7h"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# Separar os municípios do Paraná\n",
-        "\n",
-        "parana = dados[\n",
-        "    dados.iloc[:, 0].astype(str).str.endswith(\"(PR)\")\n",
-        "]\n",
-        "\n",
-        "print(\"Municípios encontrados:\", len(parana))\n",
-        "\n",
-        "display(parana.head(20))\n"
-      ],
-      "metadata": {
-        "id": "8oZBFhrQU2LA"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "display(parana.head(10).to_string(index=False))\n"
-      ],
-      "metadata": {
-        "id": "gCqedsYwVEz9"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# ORGANIZAR OS DADOS DO PARANÁ\n",
-        "\n",
-        "import pandas as pd\n",
-        "\n",
-        "ranking = parana.copy()\n",
-        "\n",
-        "ranking.columns = [\"Municipio\", \"Populacao\"]\n",
-        "\n",
-        "ranking[\"Populacao\"] = pd.to_numeric(\n",
-        "    ranking[\"Populacao\"],\n",
-        "    errors=\"coerce\"\n",
-        ")\n",
-        "\n",
-        "ranking = ranking.dropna()\n",
-        "\n",
-        "# Ordenar do maior para o menor\n",
-        "ranking = ranking.sort_values(\n",
-        "    by=\"Populacao\",\n",
-        "    ascending=False\n",
-        ").reset_index(drop=True)\n",
-        "\n",
-        "# Criar posição no ranking\n",
-        "ranking.insert(0, \"Posicao\", ranking.index + 1)\n",
-        "\n",
-        "print(\"RANKING POPULACIONAL DO PARANÁ\")\n",
-        "display(ranking.head(20))\n"
-      ],
-      "metadata": {
-        "id": "up-cRaWEVTQx"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# Consultar a posição de Colombo\n",
-        "\n",
-        "colombo = ranking[\n",
-        "    ranking[\"Municipio\"].str.contains(\n",
-        "        \"Colombo\", case=False, na=False\n",
-        "    )\n",
-        "]\n",
-        "\n",
-        "print(\"POPULAÇÃO E POSIÇÃO DE COLOMBO:\")\n",
-        "display(colombo)\n",
-        "\n",
-        "print(\"20 MUNICÍPIOS MAIS POPULOSOS DO PARANÁ:\")\n",
-        "display(ranking.head(20))\n"
-      ],
-      "metadata": {
-        "id": "cBAcGfyqVlBd"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "import matplotlib.pyplot as plt\n",
-        "\n",
-        "top15 = ranking.head(15).sort_values(\n",
-        "    \"Populacao\",\n",
-        "    ascending=True\n",
-        ")\n",
-        "\n",
-        "plt.figure(figsize=(12, 7))\n",
-        "\n",
-        "plt.barh(\n",
-        "    top15[\"Municipio\"],\n",
-        "    top15[\"Populacao\"]\n",
-        ")\n",
-        "\n",
-        "plt.title(\"15 municípios mais populosos do Paraná\")\n",
-        "plt.xlabel(\"Habitantes\")\n",
-        "plt.ylabel(\"Municípios\")\n",
-        "plt.grid(axis=\"x\", alpha=0.3)\n",
-        "\n",
-        "plt.tight_layout()\n",
-        "plt.show()\n"
-      ],
-      "metadata": {
-        "id": "_QTyebTrVvAI"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# COMPARAÇÃO ENTRE MUNICÍPIOS\n",
-        "\n",
-        "cidades = [\n",
-        "    \"Colombo\",\n",
-        "    \"Curitiba\",\n",
-        "    \"São José dos Pinhais\",\n",
-        "    \"Pinhais\",\n",
-        "    \"Araucária\"\n",
-        "]\n",
-        "\n",
-        "comparacao = ranking[\n",
-        "    ranking[\"Municipio\"].str.replace(\n",
-        "        r\" \\(PR\\)$\", \"\", regex=True\n",
-        "    ).isin(cidades)\n",
-        "].copy()\n",
-        "\n",
-        "comparacao = comparacao.sort_values(\n",
-        "    \"Populacao\", ascending=False\n",
-        ")\n",
-        "\n",
-        "display(comparacao[[\"Municipio\", \"Populacao\", \"Posicao\"]])\n",
-        "\n",
-        "# Gráfico comparativo\n",
-        "plt.figure(figsize=(10, 5))\n",
-        "plt.bar(\n",
-        "    comparacao[\"Municipio\"],\n",
-        "    comparacao[\"Populacao\"]\n",
-        ")\n",
-        "\n",
-        "plt.title(\"Comparação populacional - Região Metropolitana de Curitiba\")\n",
-        "plt.ylabel(\"Habitantes\")\n",
-        "plt.xticks(rotation=25)\n",
-        "plt.tight_layout()\n",
-        "plt.show()\n"
-      ],
-      "metadata": {
-        "id": "X9WB-6LtV4Q6"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "import ipywidgets as widgets\n",
-        "from IPython.display import display, clear_output\n",
-        "\n",
-        "busca = widgets.Text(\n",
-        "    placeholder=\"Digite o nome de um município\",\n",
-        "    description=\"Município:\"\n",
-        ")\n",
-        "\n",
-        "saida = widgets.Output()\n",
-        "\n",
-        "def pesquisar(campo):\n",
-        "    with saida:\n",
-        "        clear_output()\n",
-        "        nome = campo[\"new\"].strip()\n",
-        "\n",
-        "        if nome:\n",
-        "            resultado = ranking[\n",
-        "                ranking[\"Municipio\"].str.contains(\n",
-        "                    nome, case=False, na=False\n",
-        "                )\n",
-        "            ]\n",
-        "\n",
-        "            if len(resultado) > 0:\n",
-        "                display(resultado[\n",
-        "                    [\"Posicao\", \"Municipio\", \"Populacao\"]\n",
-        "                ])\n",
-        "            else:\n",
-        "                print(\"Município não encontrado.\")\n",
-        "\n",
-        "busca.observe(pesquisar, names=\"value\")\n",
-        "\n",
-        "display(busca, saida)\n"
-      ],
-      "metadata": {
-        "id": "bBPD8SUVWDNF"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# EXPORTAR RANKING DO PARANÁ PARA EXCEL\n",
-        "\n",
-        "arquivo_excel = \"Ranking_Populacional_Parana.xlsx\"\n",
-        "\n",
-        "ranking.to_excel(\n",
-        "    arquivo_excel,\n",
-        "    index=False\n",
-        ")\n",
-        "\n",
-        "from google.colab import files\n",
-        "\n",
-        "files.download(arquivo_excel)\n"
-      ],
-      "metadata": {
-        "id": "RJY1R_36WhPN"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "import matplotlib.pyplot as plt\n",
-        "import pandas as pd\n",
-        "from IPython.display import display, HTML\n",
-        "\n",
-        "# Preparar dados\n",
-        "total_municipios = ranking[\"Municipio\"].nunique()\n",
-        "populacao_total = ranking[\"Populacao\"].sum()\n",
-        "maior = ranking.iloc[0]\n",
-        "\n",
-        "# Cabeçalho\n",
-        "display(HTML(\"\"\"\n",
-        "<div style=\"background:#005F87;color:white;padding:22px;\n",
-        "border-radius:12px;text-align:center\">\n",
-        "<h1>DIÁRIO PARANÁ ENTRETENIMENTO</h1>\n",
-        "<h2>Painel de Dados do Paraná</h2>\n",
-        "<p>Indicadores populacionais municipais</p>\n",
-        "</div>\n",
-        "\"\"\"))\n",
-        "\n",
-        "# Indicadores\n",
-        "display(HTML(f\"\"\"\n",
-        "<div style=\"display:flex;gap:12px;flex-wrap:wrap;margin:15px 0\">\n",
-        "<div style=\"background:#e8f3f8;padding:20px;border-radius:10px;flex:1\">\n",
-        "<h3>Municípios</h3><h1>{total_municipios}</h1></div>\n",
-        "<div style=\"background:#e8f3f8;padding:20px;border-radius:10px;flex:1\">\n",
-        "<h3>População somada</h3><h1>{populacao_total:,.0f}</h1></div>\n",
-        "<div style=\"background:#e8f3f8;padding:20px;border-radius:10px;flex:1\">\n",
-        "<h3>Maior população</h3><h2>{maior['Municipio']}</h2></div>\n",
-        "</div>\n",
-        "\"\"\"))\n",
-        "\n",
-        "# Ranking dos 15 primeiros\n",
-        "top15 = ranking.head(15).sort_values(\"Populacao\")\n",
-        "\n",
-        "plt.figure(figsize=(12,7))\n",
-        "plt.barh(top15[\"Municipio\"],top15[\"Populacao\"])\n",
-        "plt.title(\"15 municípios mais populosos do Paraná\")\n",
-        "plt.xlabel(\"Habitantes\")\n",
-        "plt.tight_layout()\n",
-        "plt.show()\n",
-        "\n",
-        "# Tabela completa\n",
-        "display(HTML(\"<h2>Ranking dos municípios</h2>\"))\n",
-        "display(ranking)\n"
-      ],
-      "metadata": {
-        "id": "02qg9cb8W0X5"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "# Preparar base para publicação no portal e aplicativo\n",
-        "\n",
-        "base_publicacao = ranking[\n",
-        "    [\"Municipio\", \"Populacao\", \"Posicao\"]\n",
-        "].copy()\n",
-        "\n",
-        "base_publicacao.to_json(\n",
-        "    \"dados_populacao_parana.json\",\n",
-        "    orient=\"records\",\n",
-        "    force_ascii=False,\n",
-        "    indent=2\n",
-        ")\n",
-        "\n",
-        "from google.colab import files\n",
-        "files.download(\"dados_populacao_parana.json\")\n",
-        "\n",
-        "print(\"Base preparada para publicação!\")\n"
-      ],
-      "metadata": {
-        "id": "YRovPOr4XXOh"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "import pandas as pd\n",
-        "\n",
-        "# Conferir a base\n",
-        "base = pd.DataFrame(base_publicacao)\n",
-        "\n",
-        "print(\"Total de registros:\", len(base))\n",
-        "print(\"Municípios únicos:\", base[\"Municipio\"].nunique())\n",
-        "print(\"Registros duplicados:\", base[\"Municipio\"].duplicated().sum())\n",
-        "print(\"Dados ausentes:\", base.isna().sum().sum())\n",
-        "\n",
-        "# Conferir a ordem do ranking\n",
-        "base = base.sort_values(\"Populacao\", ascending=False)\n",
-        "base[\"Posicao\"] = range(1, len(base) + 1)\n",
-        "\n",
-        "print(\"\\nPrimeiros cinco municípios:\")\n",
-        "display(base.head())\n",
-        "\n",
-        "# Salvar novamente\n",
-        "base.to_json(\n",
-        "    \"dados_populacao_parana.json\",\n",
-        "    orient=\"records\",\n",
-        "    force_ascii=False,\n",
-        "    indent=2\n",
-        ")\n"
-      ],
-      "metadata": {
-        "id": "dOFCJT4kXq5R"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "from google.colab import files\n",
-        "\n",
-        "files.download(\"dados_populacao_parana.json\")"
-      ],
-      "metadata": {
-        "id": "SxKfP4nyYjJ_"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "\n",
-        "import json\n",
-        "from google.colab import files\n",
-        "\n",
-        "# Conferir se o DataFrame existe e tem as colunas necessárias\n",
-        "colunas = [\"Municipio\", \"Populacao\", \"Posicao\"]\n",
-        "\n",
-        "if not all(col in ranking.columns for col in colunas):\n",
-        "    raise ValueError(\"Confira se o DataFrame ranking possui as três colunas necessárias.\")\n",
-        "\n",
-        "# Organizar e preparar os dados\n",
-        "dados = ranking[colunas].copy()\n",
-        "dados[\"Populacao\"] = dados[\"Populacao\"].astype(int)\n",
-        "dados[\"Posicao\"] = dados[\"Posicao\"].astype(int)\n",
-        "dados = dados.sort_values(\"Posicao\")\n",
-        "\n",
-        "if len(dados) != 399:\n",
-        "    raise ValueError(f\"Foram encontrados {len(dados)} municípios. Esperados: 399.\")\n",
-        "\n",
-        "json_municipios = dados.to_json(\n",
-        "    orient=\"records\",\n",
-        "    force_ascii=False\n",
-        ")\n",
-        "\n",
-        "# Modelo completo da página\n",
-        "html = r\"\"\"<!DOCTYPE html>\n",
-        "<html lang=\"pt-BR\">\n",
-        "<head>\n",
-        "<meta charset=\"UTF-8\">\n",
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n",
-        "<title>População dos Municípios do Paraná | Diário Paraná Entretenimento</title>\n",
-        "<meta name=\"description\" content=\"Consulte a população dos 399 municípios do Paraná e confira o ranking populacional.\">\n",
-        "<style>\n",
-        "#dp-populacao {\n",
-        "  font-family: Arial, sans-serif;\n",
-        "  color: #263238;\n",
-        "  max-width: 1050px;\n",
-        "  margin: 20px auto;\n",
-        "  padding: 12px;\n",
-        "  box-sizing: border-box;\n",
-        "}\n",
-        "#dp-populacao * { box-sizing: border-box; }\n",
-        "#dp-populacao .dp-cabecalho {\n",
-        "  background: #005F87;\n",
-        "  color: white;\n",
-        "  padding: 28px 20px;\n",
-        "  border-radius: 12px;\n",
-        "  text-align: center;\n",
-        "}\n",
-        "#dp-populacao h2 {\n",
-        "  margin: 0 0 10px;\n",
-        "  font-size: 27px;\n",
-        "}\n",
-        "#dp-populacao .dp-cabecalho p {\n",
-        "  margin: 0;\n",
-        "  line-height: 1.5;\n",
-        "}\n",
-        "#dp-populacao .dp-resumo {\n",
-        "  display: grid;\n",
-        "  grid-template-columns: repeat(2, minmax(0, 1fr));\n",
-        "  gap: 12px;\n",
-        "  margin: 18px 0;\n",
-        "}\n",
-        "#dp-populacao .dp-card {\n",
-        "  background: #f1f5f7;\n",
-        "  border: 1px solid #e0e7eb;\n",
-        "  border-radius: 10px;\n",
-        "  padding: 17px;\n",
-        "  text-align: center;\n",
-        "}\n",
-        "#dp-populacao .dp-card small {\n",
-        "  display: block;\n",
-        "  color: #52636d;\n",
-        "  margin-bottom: 8px;\n",
-        "}\n",
-        "#dp-populacao .dp-numero {\n",
-        "  color: #005F87;\n",
-        "  font-size: 25px;\n",
-        "  font-weight: bold;\n",
-        "}\n",
-        "#dp-populacao .dp-busca {\n",
-        "  width: 100%;\n",
-        "  padding: 15px;\n",
-        "  border: 1px solid #bdcbd2;\n",
-        "  border-radius: 8px;\n",
-        "  font-size: 16px;\n",
-        "  margin: 8px 0 15px;\n",
-        "}\n",
-        "#dp-populacao .dp-tabela-wrap {\n",
-        "  overflow-x: auto;\n",
-        "  border: 1px solid #e0e7eb;\n",
-        "  border-radius: 9px;\n",
-        "}\n",
-        "#dp-populacao table {\n",
-        "  border-collapse: collapse;\n",
-        "  width: 100%;\n",
-        "  min-width: 480px;\n",
-        "}\n",
-        "#dp-populacao th {\n",
-        "  background: #005F87;\n",
-        "  color: white;\n",
-        "  padding: 13px 10px;\n",
-        "  text-align: left;\n",
-        "}\n",
-        "#dp-populacao td {\n",
-        "  padding: 12px 10px;\n",
-        "  border-bottom: 1px solid #e8edef;\n",
-        "}\n",
-        "#dp-populacao tbody tr:nth-child(even) {\n",
-        "  background: #f5f8fa;\n",
-        "}\n",
-        "#dp-populacao .dp-posicao {\n",
-        "  font-weight: bold;\n",
-        "  color: #005F87;\n",
-        "}\n",
-        "#dp-populacao .dp-paginacao {\n",
-        "  display: flex;\n",
-        "  justify-content: center;\n",
-        "  align-items: center;\n",
-        "  flex-wrap: wrap;\n",
-        "  gap: 10px;\n",
-        "  margin: 18px 0;\n",
-        "}\n",
-        "#dp-populacao button {\n",
-        "  border: 0;\n",
-        "  background: #005F87;\n",
-        "  color: white;\n",
-        "  padding: 10px 16px;\n",
-        "  border-radius: 7px;\n",
-        "  cursor: pointer;\n",
-        "  font-size: 14px;\n",
-        "}\n",
-        "#dp-populacao button:disabled {\n",
-        "  opacity: .4;\n",
-        "  cursor: not-allowed;\n",
-        "}\n",
-        "#dp-populacao .dp-rodape {\n",
-        "  text-align: center;\n",
-        "  color: #68777e;\n",
-        "  font-size: 12px;\n",
-        "  margin-top: 20px;\n",
-        "}\n",
-        "@media(max-width:600px) {\n",
-        "  #dp-populacao h2 { font-size: 22px; }\n",
-        "  #dp-populacao .dp-numero { font-size: 21px; }\n",
-        "  #dp-populacao .dp-card { padding: 13px 8px; }\n",
-        "}\n",
-        "</style>\n",
-        "</head>\n",
-        "<body>\n",
-        "<div id=\"dp-populacao\">\n",
-        "  <header class=\"dp-cabecalho\">\n",
-        "    <h2>População dos Municípios do Paraná</h2>\n",
-        "    <p>Consulte os dados populacionais e descubra a posição de cada cidade no ranking estadual.</p>\n",
-        "  </header>\n",
-        "\n",
-        "  <section class=\"dp-resumo\">\n",
-        "    <div class=\"dp-card\">\n",
-        "      <small>Municípios cadastrados</small>\n",
-        "      <div class=\"dp-numero\" id=\"dp-total\">399</div>\n",
-        "    </div>\n",
-        "    <div class=\"dp-card\">\n",
-        "      <small>Município mais populoso</small>\n",
-        "      <div class=\"dp-numero\" id=\"dp-lider\">—</div>\n",
-        "    </div>\n",
-        "  </section>\n",
-        "\n",
-        "  <h3>Pesquise seu município</h3>\n",
-        "  <input\n",
-        "    id=\"dp-pesquisa\"\n",
-        "    class=\"dp-busca\"\n",
-        "    type=\"search\"\n",
-        "    placeholder=\"Digite o nome de uma cidade...\"\n",
-        "    aria-label=\"Pesquisar município\"\n",
-        "  >\n",
-        "\n",
-        "  <p id=\"dp-resultado\" aria-live=\"polite\"></p>\n",
-        "\n",
-        "  <div class=\"dp-tabela-wrap\">\n",
-        "    <table>\n",
-        "      <thead>\n",
-        "        <tr>\n",
-        "          <th>Posição</th>\n",
-        "          <th>Município</th>\n",
-        "          <th>População</th>\n",
-        "        </tr>\n",
-        "      </thead>\n",
-        "      <tbody id=\"dp-lista\"></tbody>\n",
-        "    </table>\n",
-        "  </div>\n",
-        "\n",
-        "  <div class=\"dp-paginacao\">\n",
-        "    <button id=\"dp-anterior\" type=\"button\">Anterior</button>\n",
-        "    <span id=\"dp-pagina\"></span>\n",
-        "    <button id=\"dp-proxima\" type=\"button\">Próxima</button>\n",
-        "  </div>\n",
-        "\n",
-        "  <div class=\"dp-rodape\">\n",
-        "    Diário Paraná Entretenimento · Dados populacionais conforme a base utilizada.\n",
-        "  </div>\n",
-        "</div>\n",
-        "\n",
-        "<script>\n",
-        "(function() {\n",
-        "  const municipios = __DADOS_JSON__;\n",
-        "  const porPagina = 25;\n",
-        "  let pagina = 1;\n",
-        "  let filtrados = municipios.slice();\n",
-        "\n",
-        "  const lista = document.getElementById(\"dp-lista\");\n",
-        "  const pesquisa = document.getElementById(\"dp-pesquisa\");\n",
-        "  const resultado = document.getElementById(\"dp-resultado\");\n",
-        "  const paginaTexto = document.getElementById(\"dp-pagina\");\n",
-        "  const anterior = document.getElementById(\"dp-anterior\");\n",
-        "  const proxima = document.getElementById(\"dp-proxima\");\n",
-        "\n",
-        "  function numero(valor) {\n",
-        "    return Number(valor).toLocaleString(\"pt-BR\");\n",
-        "  }\n",
-        "\n",
-        "  function renderizar() {\n",
-        "    const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));\n",
-        "    if (pagina > totalPaginas) pagina = totalPaginas;\n",
-        "\n",
-        "    const inicio = (pagina - 1) * porPagina;\n",
-        "    const itens = filtrados.slice(inicio, inicio + porPagina);\n",
-        "\n",
-        "    lista.innerHTML = \"\";\n",
-        "\n",
-        "    itens.forEach(function(item) {\n",
-        "      const tr = document.createElement(\"tr\");\n",
-        "\n",
-        "      const tdPosicao = document.createElement(\"td\");\n",
-        "      tdPosicao.className = \"dp-posicao\";\n",
-        "      tdPosicao.textContent = item.Posicao + \"º\";\n",
-        "\n",
-        "      const tdMunicipio = document.createElement(\"td\");\n",
-        "      tdMunicipio.textContent = item.Municipio;\n",
-        "\n",
-        "      const tdPopulacao = document.createElement(\"td\");\n",
-        "      tdPopulacao.textContent = numero(item.Populacao);\n",
-        "\n",
-        "      tr.append(tdPosicao, tdMunicipio, tdPopulacao);\n",
-        "      lista.appendChild(tr);\n",
-        "    });\n",
-        "\n",
-        "    resultado.textContent =\n",
-        "      filtrados.length + \" município(s) encontrado(s).\";\n",
-        "\n",
-        "    paginaTexto.textContent =\n",
-        "      \"Página \" + pagina + \" de \" + totalPaginas;\n",
-        "\n",
-        "    anterior.disabled = pagina <= 1;\n",
-        "    proxima.disabled = pagina >= totalPaginas;\n",
-        "  }\n",
-        "\n",
-        "  pesquisa.addEventListener(\"input\", function() {\n",
-        "    const termo = pesquisa.value.trim().toLocaleLowerCase(\"pt-BR\");\n",
-        "\n",
-        "    filtrados = municipios.filter(function(item) {\n",
-        "      return item.Municipio.toLocaleLowerCase(\"pt-BR\").includes(termo);\n",
-        "    });\n",
-        "\n",
-        "    pagina = 1;\n",
-        "    renderizar();\n",
-        "  });\n",
-        "\n",
-        "  anterior.addEventListener(\"click\", function() {\n",
-        "    if (pagina > 1) {\n",
-        "      pagina--;\n",
-        "      renderizar();\n",
-        "    }\n",
-        "  });\n",
-        "\n",
-        "  proxima.addEventListener(\"click\", function() {\n",
-        "    if (pagina < Math.ceil(filtrados.length / porPagina)) {\n",
-        "      pagina++;\n",
-        "      renderizar();\n",
-        "    }\n",
-        "  });\n",
-        "\n",
-        "  document.getElementById(\"dp-total\").textContent = municipios.length;\n",
-        "  document.getElementById(\"dp-lider\").textContent =\n",
-        "    municipios.length ? municipios[0].Municipio : \"—\";\n",
-        "\n",
-        "  renderizar();\n",
-        "})();\n",
-        "</script>\n",
-        "</body>\n",
-        "</html>\n",
-        "\"\"\"\n",
-        "\n",
-        "# Inserir os dados reais do DataFrame no HTML\n",
-        "pagina_final = html.replace(\"__DADOS_JSON__\", json_municipios)\n",
-        "\n",
-        "# Salvar e baixar o arquivo pronto\n",
-        "arquivo = \"pagina_populacao_parana.html\"\n",
-        "\n",
-        "with open(arquivo, \"w\", encoding=\"utf-8\") as f:\n",
-        "    f.write(pagina_final)\n",
-        "\n",
-        "print(\"Página criada com sucesso!\")\n",
-        "print(\"Municípios incluídos:\", len(dados))\n",
-        "print(\"Arquivo:\", arquivo)\n",
-        "\n",
-        "files.download(arquivo)\n"
-      ],
-      "metadata": {
-        "id": "Kowq53_cZZDk"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "print(parana.columns.tolist())"
-      ],
-      "metadata": {
-        "colab": {
-          "base_uri": "https://localhost:8080/"
-        },
-        "id": "owiCBpcZlGm_",
-        "outputId": "e55f6443-02d7-4edf-ae25-5b03adc55e36"
-      },
-      "execution_count": 30,
-      "outputs": [
-        {
-          "output_type": "stream",
-          "name": "stdout",
-          "text": [
-            "['Tabela 4709 - População residente, Variação absoluta de população residente e Taxa de crescimento geométrico', 'Unnamed: 1']\n"
-          ]
-        }
-      ]
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "# Exportar somente os dados do ranking\n",
-        "ranking.to_csv(\n",
-        "    \"ranking_municipios_parana.csv\",\n",
-        "    index=False,\n",
-        "    encoding=\"utf-8-sig\"\n",
-        ")\n",
-        "\n",
-        "from google.colab import files\n",
-        "files.download(\"ranking_municipios_parana.csv\")"
-      ],
-      "metadata": {
-        "id": "bq3hcdtYb_bz"
-      },
-      "execution_count": null,
-      "outputs": []
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "import json\n",
-        "import pandas as pd\n",
-        "\n",
-        "# 1. Usa a variável 'parana' que você já criou (municípios com \"(PR)\")\n",
-        "df = parana.copy()\n",
-        "\n",
-        "# Pega os nomes das duas colunas (0 = Município, 1 = População)\n",
-        "col_nome = df.columns[0]\n",
-        "col_pop = df.columns[1]\n",
-        "\n",
-        "# 2. Limpa linhas inválidas (cabeçalhos, \"Unnamed\", vazios)\n",
-        "df[col_nome] = df[col_nome].astype(str).str.strip()\n",
-        "df = df[~df[col_nome].str.contains(\"Unnamed|Tabela|Município\", case=False, na=False)]\n",
-        "\n",
-        "# 3. Converte população para número e remove inválidos\n",
-        "df[col_pop] = pd.to_numeric(df[col_pop], errors=\"coerce\")\n",
-        "df = df.dropna(subset=[col_pop])\n",
-        "\n",
-        "# 4. Remove duplicatas (caso existam)\n",
-        "df = df.drop_duplicates(subset=[col_nome])\n",
-        "\n",
-        "# 5. Ordena do maior para o menor e cria a posição\n",
-        "df = df.sort_values(by=col_pop, ascending=False).reset_index(drop=True)\n",
-        "df[\"Posicao\"] = df.index + 1\n",
-        "\n",
-        "# 6. Monta a lista no formato exato do seu HTML\n",
-        "municipios = []\n",
-        "for _, row in df.iterrows():\n",
-        "    nome = str(row[col_nome]).strip()\n",
-        "    if not nome.endswith(\"(PR)\"):\n",
-        "        nome = nome + \" (PR)\"\n",
-        "    municipios.append({\n",
-        "        \"Municipio\": nome,\n",
-        "        \"Populacao\": int(row[col_pop]),\n",
-        "        \"Posicao\": int(row[\"Posicao\"])\n",
-        "    })\n",
-        "\n",
-        "# 7. Salva o arquivo JSON\n",
-        "with open(\"municipios.json\", \"w\", encoding=\"utf-8\") as f:\n",
-        "    json.dump(municipios, f, ensure_ascii=False, indent=2)\n",
-        "\n",
-        "print(f\"✅ Gerado municipios.json com {len(municipios)} municípios.\")\n",
-        "print(\"\\nTop 10:\")\n",
-        "for m in municipios[:10]:\n",
-        "    print(f\"  {m['Posicao']}º {m['Municipio']} — {m['Populacao']:,}\".replace(\",\", \".\"))\n",
-        "print(f\"\\nTotal da população do PR: {sum(m['Populacao'] for m in municipios):,}\".replace(\",\", \".\"))"
-      ],
-      "metadata": {
-        "colab": {
-          "base_uri": "https://localhost:8080/"
-        },
-        "id": "HC42qoXHlf6j",
-        "outputId": "c25559b4-98b8-442f-9f09-48335fa06532"
-      },
-      "execution_count": 33,
-      "outputs": [
-        {
-          "output_type": "stream",
-          "name": "stdout",
-          "text": [
-            "✅ Gerado municipios.json com 399 municípios.\n",
-            "\n",
-            "Top 10:\n",
-            "  1º Curitiba (PR) — 1.773.718\n",
-            "  2º Londrina (PR) — 555.965\n",
-            "  3º Maringá (PR) — 409.657\n",
-            "  4º Ponta Grossa (PR) — 358.371\n",
-            "  5º Cascavel (PR) — 348.051\n",
-            "  6º São José dos Pinhais (PR) — 329.628\n",
-            "  7º Foz do Iguaçu (PR) — 285.415\n",
-            "  8º Colombo (PR) — 232.212\n",
-            "  9º Guarapuava (PR) — 182.093\n",
-            "  10º Araucária (PR) — 151.666\n",
-            "\n",
-            "Total da população do PR: 11.444.380\n"
-          ]
-        }
-      ]
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "print(parana.columns.tolist())"
-      ],
-      "metadata": {
-        "id": "tStY_bxAkAS3",
-        "colab": {
-          "base_uri": "https://localhost:8080/"
-        },
-        "outputId": "bbf2a5e1-8c39-465a-e6d3-782a6606adbe"
-      },
-      "execution_count": 34,
-      "outputs": [
-        {
-          "output_type": "stream",
-          "name": "stdout",
-          "text": [
-            "['Tabela 4709 - População residente, Variação absoluta de população residente e Taxa de crescimento geométrico', 'Unnamed: 1']\n"
-          ]
-        }
-      ]
-    },
-    {
-      "cell_type": "code",
-      "source": [
-        "import requests\n",
-        "import pandas as pd\n",
-        "import json\n",
-        "\n",
-        "# 1. Busca dados da Tabela 6579 (População residente estimada) - ano mais recente disponível\n",
-        "# A API do IBGE retorna todos os municípios do Brasil; filtramos o Paraná depois\n",
-        "url = \"https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2025/variaveis/9324?localidades=N6[all]\"\n",
-        "\n",
-        "response = requests.get(url)\n",
-        "response.raise_for_status()\n",
-        "data = response.json()\n",
-        "\n",
-        "# 2. Extrai os dados\n",
-        "municipios = []\n",
-        "for resultado in data[0][\"resultados\"]:\n",
-        "    for serie in resultado[\"series\"]:\n",
-        "        nome = serie[\"localidade\"][\"nome\"]  # ex: \"Curitiba - PR\"\n",
-        "        pop = serie[\"serie\"].get(\"2025\")\n",
-        "        if pop and \"(PR)\" in nome.upper() or \" - PR\" in nome.upper():\n",
-        "            # Normaliza o nome para o formato \"Cidade (PR)\"\n",
-        "            cidade = nome.replace(\" - PR\", \" (PR)\").strip()\n",
-        "            municipios.append({\n",
-        "                \"Municipio\": cidade,\n",
-        "                \"Populacao\": int(pop)\n",
-        "            })\n",
-        "\n",
-        "# 3. Ordena por população (maior para menor) e cria a posição\n",
-        "municipios.sort(key=lambda x: x[\"Populacao\"], reverse=True)\n",
-        "for i, m in enumerate(municipios, 1):\n",
-        "    m[\"Posicao\"] = i\n",
-        "\n",
-        "# 4. Salva o JSON\n",
-        "with open(\"municipios.json\", \"w\", encoding=\"utf-8\") as f:\n",
-        "    json.dump(municipios, f, ensure_ascii=False, indent=2)\n",
-        "\n",
-        "print(f\"✅ Gerado municipios.json com {len(municipios)} municípios do Paraná.\")\n",
-        "print(\"\\nTop 5:\")\n",
-        "for m in municipios[:5]:\n",
-        "    print(f\"  {m['Posicao']}º {m['Municipio']} — {m['Populacao']:,}\".replace(\",\", \".\"))"
-      ],
-      "metadata": {
-        "id": "NjP_mJYImf2M",
-        "outputId": "0af59712-4491-4d79-9591-eb492843678f",
-        "colab": {
-          "base_uri": "https://localhost:8080/"
-        }
-      },
-      "execution_count": 36,
-      "outputs": [
-        {
-          "output_type": "stream",
-          "name": "stdout",
-          "text": [
-            "✅ Gerado municipios.json com 399 municípios do Paraná.\n",
-            "\n",
-            "Top 5:\n",
-            "  1º Curitiba (PR) — 1.830.795\n",
-            "  2º Londrina (PR) — 581.382\n",
-            "  3º Maringá (PR) — 429.660\n",
-            "  4º Ponta Grossa (PR) — 375.632\n",
-            "  5º Cascavel (PR) — 368.195\n"
-          ]
-        }
-      ]
-    }
-  ]
-}
+  {
+    "Municipio": "Londrina (PR)",
+    "Populacao": 581382,
+    "Posicao": 2
+  },
+  {
+    "Municipio": "Maringá (PR)",
+    "Populacao": 429660,
+    "Posicao": 3
+  },
+  {
+    "Municipio": "Ponta Grossa (PR)",
+    "Populacao": 375632,
+    "Posicao": 4
+  },
+  {
+    "Municipio": "Cascavel (PR)",
+    "Populacao": 368195,
+    "Posicao": 5
+  },
+  {
+    "Municipio": "São José dos Pinhais (PR)",
+    "Populacao": 349880,
+    "Posicao": 6
+  },
+  {
+    "Municipio": "Foz do Iguaçu (PR)",
+    "Populacao": 297352,
+    "Posicao": 7
+  },
+  {
+    "Municipio": "Colombo (PR)",
+    "Populacao": 241672,
+    "Posicao": 8
+  },
+  {
+    "Municipio": "Guarapuava (PR)",
+    "Populacao": 189630,
+    "Posicao": 9
+  },
+  {
+    "Municipio": "Fazenda Rio Grande (PR)",
+    "Populacao": 165943,
+    "Posicao": 10
+  },
+  {
+    "Municipio": "Araucária (PR)",
+    "Populacao": 162247,
+    "Posicao": 11
+  },
+  {
+    "Municipio": "Toledo (PR)",
+    "Populacao": 160701,
+    "Posicao": 12
+  },
+  {
+    "Municipio": "Paranaguá (PR)",
+    "Populacao": 150104,
+    "Posicao": 13
+  },
+  {
+    "Municipio": "Campo Largo (PR)",
+    "Populacao": 144504,
+    "Posicao": 14
+  },
+  {
+    "Municipio": "Apucarana (PR)",
+    "Populacao": 134910,
+    "Posicao": 15
+  },
+  {
+    "Municipio": "Pinhais (PR)",
+    "Populacao": 131255,
+    "Posicao": 16
+  },
+  {
+    "Municipio": "Sarandi (PR)",
+    "Populacao": 128106,
+    "Posicao": 17
+  },
+  {
+    "Municipio": "Piraquara (PR)",
+    "Populacao": 127433,
+    "Posicao": 18
+  },
+  {
+    "Municipio": "Almirante Tamandaré (PR)",
+    "Populacao": 125861,
+    "Posicao": 19
+  },
+  {
+    "Municipio": "Arapongas (PR)",
+    "Populacao": 124838,
+    "Posicao": 20
+  },
+  {
+    "Municipio": "Umuarama (PR)",
+    "Populacao": 123059,
+    "Posicao": 21
+  },
+  {
+    "Municipio": "Cambé (PR)",
+    "Populacao": 110923,
+    "Posicao": 22
+  },
+  {
+    "Municipio": "Campo Mourão (PR)",
+    "Populacao": 104122,
+    "Posicao": 23
+  },
+  {
+    "Municipio": "Francisco Beltrão (PR)",
+    "Populacao": 102312,
+    "Posicao": 24
+  },
+  {
+    "Municipio": "Pato Branco (PR)",
+    "Populacao": 97821,
+    "Posicao": 25
+  },
+  {
+    "Municipio": "Paranavaí (PR)",
+    "Populacao": 96209,
+    "Posicao": 26
+  },
+  {
+    "Municipio": "Cianorte (PR)",
+    "Populacao": 82988,
+    "Posicao": 27
+  },
+  {
+    "Municipio": "Telêmaco Borba (PR)",
+    "Populacao": 77479,
+    "Posicao": 28
+  },
+  {
+    "Municipio": "Rolândia (PR)",
+    "Populacao": 75818,
+    "Posicao": 29
+  },
+  {
+    "Municipio": "Castro (PR)",
+    "Populacao": 75644,
+    "Posicao": 30
+  },
+  {
+    "Municipio": "Irati (PR)",
+    "Populacao": 61004,
+    "Posicao": 31
+  },
+  {
+    "Municipio": "Marechal Cândido Rondon (PR)",
+    "Populacao": 58734,
+    "Posicao": 32
+  },
+  {
+    "Municipio": "Medianeira (PR)",
+    "Populacao": 57910,
+    "Posicao": 33
+  },
+  {
+    "Municipio": "União da Vitória (PR)",
+    "Populacao": 56560,
+    "Posicao": 34
+  },
+  {
+    "Municipio": "Ibiporã (PR)",
+    "Populacao": 53276,
+    "Posicao": 35
+  },
+  {
+    "Municipio": "Prudentópolis (PR)",
+    "Populacao": 50946,
+    "Posicao": 36
+  },
+  {
+    "Municipio": "Campina Grande do Sul (PR)",
+    "Populacao": 50600,
+    "Posicao": 37
+  },
+  {
+    "Municipio": "Palmas (PR)",
+    "Populacao": 50238,
+    "Posicao": 38
+  },
+  {
+    "Municipio": "Paiçandu (PR)",
+    "Populacao": 48695,
+    "Posicao": 39
+  },
+  {
+    "Municipio": "Dois Vizinhos (PR)",
+    "Populacao": 47589,
+    "Posicao": 40
+  },
+  {
+    "Municipio": "Lapa (PR)",
+    "Populacao": 45878,
+    "Posicao": 41
+  },
+  {
+    "Municipio": "Cornélio Procópio (PR)",
+    "Populacao": 45720,
+    "Posicao": 42
+  },
+  {
+    "Municipio": "Santo Antônio da Platina (PR)",
+    "Populacao": 45628,
+    "Posicao": 43
+  },
+  {
+    "Municipio": "Guaratuba (PR)",
+    "Populacao": 44913,
+    "Posicao": 44
+  },
+  {
+    "Municipio": "Marialva (PR)",
+    "Populacao": 44749,
+    "Posicao": 45
+  },
+  {
+    "Municipio": "São Mateus do Sul (PR)",
+    "Populacao": 43490,
+    "Posicao": 46
+  },
+  {
+    "Municipio": "Matinhos (PR)",
+    "Populacao": 42063,
+    "Posicao": 47
+  },
+  {
+    "Municipio": "Jacarezinho (PR)",
+    "Populacao": 41493,
+    "Posicao": 48
+  },
+  {
+    "Municipio": "Rio Branco do Sul (PR)",
+    "Populacao": 40308,
+    "Posicao": 49
+  },
+  {
+    "Municipio": "Assis Chateaubriand (PR)",
+    "Populacao": 38357,
+    "Posicao": 50
+  },
+  {
+    "Municipio": "Mandaguari (PR)",
+    "Populacao": 38313,
+    "Posicao": 51
+  },
+  {
+    "Municipio": "Palotina (PR)",
+    "Populacao": 37039,
+    "Posicao": 52
+  },
+  {
+    "Municipio": "Jaguariaíva (PR)",
+    "Populacao": 36384,
+    "Posicao": 53
+  },
+  {
+    "Municipio": "Palmeira (PR)",
+    "Populacao": 34948,
+    "Posicao": 54
+  },
+  {
+    "Municipio": "Pitanga (PR)",
+    "Populacao": 34527,
+    "Posicao": 55
+  },
+  {
+    "Municipio": "Mandaguaçu (PR)",
+    "Populacao": 34521,
+    "Posicao": 56
+  },
+  {
+    "Municipio": "Ivaiporã (PR)",
+    "Populacao": 33566,
+    "Posicao": 57
+  },
+  {
+    "Municipio": "Itaperuçu (PR)",
+    "Populacao": 33310,
+    "Posicao": 58
+  },
+  {
+    "Municipio": "Laranjeiras do Sul (PR)",
+    "Populacao": 33179,
+    "Posicao": 59
+  },
+  {
+    "Municipio": "Pontal do Paraná (PR)",
+    "Populacao": 33131,
+    "Posicao": 60
+  },
+  {
+    "Municipio": "Guaíra (PR)",
+    "Populacao": 33058,
+    "Posicao": 61
+  },
+  {
+    "Municipio": "Rio Negro (PR)",
+    "Populacao": 31951,
+    "Posicao": 62
+  },
+  {
+    "Municipio": "Campo Magro (PR)",
+    "Populacao": 31888,
+    "Posicao": 63
+  },
+  {
+    "Municipio": "Bandeirantes (PR)",
+    "Populacao": 31747,
+    "Posicao": 64
+  },
+  {
+    "Municipio": "Quedas do Iguaçu (PR)",
+    "Populacao": 31423,
+    "Posicao": 65
+  },
+  {
+    "Municipio": "Imbituva (PR)",
+    "Populacao": 30849,
+    "Posicao": 66
+  },
+  {
+    "Municipio": "Pinhão (PR)",
+    "Populacao": 30451,
+    "Posicao": 67
+  },
+  {
+    "Municipio": "São Miguel do Iguaçu (PR)",
+    "Populacao": 30416,
+    "Posicao": 68
+  },
+  {
+    "Municipio": "Ibaiti (PR)",
+    "Populacao": 29464,
+    "Posicao": 69
+  },
+  {
+    "Municipio": "Mandirituba (PR)",
+    "Populacao": 29104,
+    "Posicao": 70
+  },
+  {
+    "Municipio": "Goioerê (PR)",
+    "Populacao": 28931,
+    "Posicao": 71
+  },
+  {
+    "Municipio": "Nova Esperança (PR)",
+    "Populacao": 27142,
+    "Posicao": 72
+  },
+  {
+    "Municipio": "Santa Helena (PR)",
+    "Populacao": 26461,
+    "Posicao": 73
+  },
+  {
+    "Municipio": "Arapoti (PR)",
+    "Populacao": 26325,
+    "Posicao": 74
+  },
+  {
+    "Municipio": "Astorga (PR)",
+    "Populacao": 26203,
+    "Posicao": 75
+  },
+  {
+    "Municipio": "Ubiratã (PR)",
+    "Populacao": 25732,
+    "Posicao": 76
+  },
+  {
+    "Municipio": "Quatro Barras (PR)",
+    "Populacao": 25397,
+    "Posicao": 77
+  },
+  {
+    "Municipio": "Santa Terezinha de Itaipu (PR)",
+    "Populacao": 25300,
+    "Posicao": 78
+  },
+  {
+    "Municipio": "Santo Antônio do Sudoeste (PR)",
+    "Populacao": 24980,
+    "Posicao": 79
+  },
+  {
+    "Municipio": "Reserva (PR)",
+    "Populacao": 24878,
+    "Posicao": 80
+  },
+  {
+    "Municipio": "Cruzeiro do Oeste (PR)",
+    "Populacao": 24859,
+    "Posicao": 81
+  },
+  {
+    "Municipio": "Ortigueira (PR)",
+    "Populacao": 24706,
+    "Posicao": 82
+  },
+  {
+    "Municipio": "Carambeí (PR)",
+    "Populacao": 24469,
+    "Posicao": 83
+  },
+  {
+    "Municipio": "Siqueira Campos (PR)",
+    "Populacao": 24031,
+    "Posicao": 84
+  },
+  {
+    "Municipio": "Coronel Vivida (PR)",
+    "Populacao": 24010,
+    "Posicao": 85
+  },
+  {
+    "Municipio": "Piraí do Sul (PR)",
+    "Populacao": 23977,
+    "Posicao": 86
+  },
+  {
+    "Municipio": "Loanda (PR)",
+    "Populacao": 23966,
+    "Posicao": 87
+  },
+  {
+    "Municipio": "Cambará (PR)",
+    "Populacao": 23393,
+    "Posicao": 88
+  },
+  {
+    "Municipio": "Colorado (PR)",
+    "Populacao": 23313,
+    "Posicao": 89
+  },
+  {
+    "Municipio": "Jandaia do Sul (PR)",
+    "Populacao": 21930,
+    "Posicao": 90
+  },
+  {
+    "Municipio": "Chopinzinho (PR)",
+    "Populacao": 21604,
+    "Posicao": 91
+  },
+  {
+    "Municipio": "Capanema (PR)",
+    "Populacao": 21088,
+    "Posicao": 92
+  },
+  {
+    "Municipio": "Tibagi (PR)",
+    "Populacao": 20374,
+    "Posicao": 93
+  },
+  {
+    "Municipio": "Ampére (PR)",
+    "Populacao": 20337,
+    "Posicao": 94
+  },
+  {
+    "Municipio": "Cafelândia (PR)",
+    "Populacao": 20145,
+    "Posicao": 95
+  },
+  {
+    "Municipio": "Realeza (PR)",
+    "Populacao": 20097,
+    "Posicao": 96
+  },
+  {
+    "Municipio": "Contenda (PR)",
+    "Populacao": 20006,
+    "Posicao": 97
+  },
+  {
+    "Municipio": "Andirá (PR)",
+    "Populacao": 19989,
+    "Posicao": 98
+  },
+  {
+    "Municipio": "Wenceslau Braz (PR)",
+    "Populacao": 19398,
+    "Posicao": 99
+  },
+  {
+    "Municipio": "Matelândia (PR)",
+    "Populacao": 19223,
+    "Posicao": 100
+  },
+  {
+    "Municipio": "Morretes (PR)",
+    "Populacao": 19089,
+    "Posicao": 101
+  },
+  {
+    "Municipio": "Quitandinha (PR)",
+    "Populacao": 18882,
+    "Posicao": 102
+  },
+  {
+    "Municipio": "Terra Roxa (PR)",
+    "Populacao": 18636,
+    "Posicao": 103
+  },
+  {
+    "Municipio": "Altônia (PR)",
+    "Populacao": 18634,
+    "Posicao": 104
+  },
+  {
+    "Municipio": "Tijucas do Sul (PR)",
+    "Populacao": 18458,
+    "Posicao": 105
+  },
+  {
+    "Municipio": "Terra Boa (PR)",
+    "Populacao": 18168,
+    "Posicao": 106
+  },
+  {
+    "Municipio": "Antonina (PR)",
+    "Populacao": 18140,
+    "Posicao": 107
+  },
+  {
+    "Municipio": "Corbélia (PR)",
+    "Populacao": 17933,
+    "Posicao": 108
+  },
+  {
+    "Municipio": "Carlópolis (PR)",
+    "Populacao": 17788,
+    "Posicao": 109
+  },
+  {
+    "Municipio": "Sengés (PR)",
+    "Populacao": 17256,
+    "Posicao": 110
+  },
+  {
+    "Municipio": "Mangueirinha (PR)",
+    "Populacao": 16737,
+    "Posicao": 111
+  },
+  {
+    "Municipio": "Marmeleiro (PR)",
+    "Populacao": 16605,
+    "Posicao": 112
+  },
+  {
+    "Municipio": "Faxinal (PR)",
+    "Populacao": 16596,
+    "Posicao": 113
+  },
+  {
+    "Municipio": "Tapejara (PR)",
+    "Populacao": 16326,
+    "Posicao": 114
+  },
+  {
+    "Municipio": "Cerro Azul (PR)",
+    "Populacao": 16287,
+    "Posicao": 115
+  },
+  {
+    "Municipio": "Sertanópolis (PR)",
+    "Populacao": 16210,
+    "Posicao": 116
+  },
+  {
+    "Municipio": "Iporã (PR)",
+    "Populacao": 16102,
+    "Posicao": 117
+  },
+  {
+    "Municipio": "Campina da Lagoa (PR)",
+    "Populacao": 16014,
+    "Posicao": 118
+  },
+  {
+    "Municipio": "Jaguapitã (PR)",
+    "Populacao": 15908,
+    "Posicao": 119
+  },
+  {
+    "Municipio": "Cruz Machado (PR)",
+    "Populacao": 15759,
+    "Posicao": 120
+  },
+  {
+    "Municipio": "Salto do Lontra (PR)",
+    "Populacao": 15706,
+    "Posicao": 121
+  },
+  {
+    "Municipio": "Bituruna (PR)",
+    "Populacao": 15650,
+    "Posicao": 122
+  },
+  {
+    "Municipio": "Candói (PR)",
+    "Populacao": 15174,
+    "Posicao": 123
+  },
+  {
+    "Municipio": "Cândido de Abreu (PR)",
+    "Populacao": 15081,
+    "Posicao": 124
+  },
+  {
+    "Municipio": "Imbaú (PR)",
+    "Populacao": 15068,
+    "Posicao": 125
+  },
+  {
+    "Municipio": "Bela Vista do Paraíso (PR)",
+    "Populacao": 14982,
+    "Posicao": 126
+  },
+  {
+    "Municipio": "Terra Rica (PR)",
+    "Populacao": 14961,
+    "Posicao": 127
+  },
+  {
+    "Municipio": "Araruna (PR)",
+    "Populacao": 14894,
+    "Posicao": 128
+  },
+  {
+    "Municipio": "Clevelândia (PR)",
+    "Populacao": 14833,
+    "Posicao": 129
+  },
+  {
+    "Municipio": "Rebouças (PR)",
+    "Populacao": 14825,
+    "Posicao": 130
+  },
+  {
+    "Municipio": "Capitão Leônidas Marques (PR)",
+    "Populacao": 14776,
+    "Posicao": 131
+  },
+  {
+    "Municipio": "Planalto (PR)",
+    "Populacao": 14722,
+    "Posicao": 132
+  },
+  {
+    "Municipio": "Manoel Ribas (PR)",
+    "Populacao": 14675,
+    "Posicao": 133
+  },
+  {
+    "Municipio": "Santa Izabel do Oeste (PR)",
+    "Populacao": 14462,
+    "Posicao": 134
+  },
+  {
+    "Municipio": "Piên (PR)",
+    "Populacao": 14409,
+    "Posicao": 135
+  },
+  {
+    "Municipio": "Nova Aurora (PR)",
+    "Populacao": 14331,
+    "Posicao": 136
+  },
+  {
+    "Municipio": "Ipiranga (PR)",
+    "Populacao": 14317,
+    "Posicao": 137
+  },
+  {
+    "Municipio": "Rio Bonito do Iguaçu (PR)",
+    "Populacao": 14297,
+    "Posicao": 138
+  },
+  {
+    "Municipio": "Alto Paraná (PR)",
+    "Populacao": 14183,
+    "Posicao": 139
+  },
+  {
+    "Municipio": "Rio Azul (PR)",
+    "Populacao": 14174,
+    "Posicao": 140
+  },
+  {
+    "Municipio": "Turvo (PR)",
+    "Populacao": 14101,
+    "Posicao": 141
+  },
+  {
+    "Municipio": "Santa Tereza do Oeste (PR)",
+    "Populacao": 13938,
+    "Posicao": 142
+  },
+  {
+    "Municipio": "São João do Triunfo (PR)",
+    "Populacao": 13899,
+    "Posicao": 143
+  },
+  {
+    "Municipio": "Balsa Nova (PR)",
+    "Populacao": 13867,
+    "Posicao": 144
+  },
+  {
+    "Municipio": "Curiúva (PR)",
+    "Populacao": 13784,
+    "Posicao": 145
+  },
+  {
+    "Municipio": "Guaraniaçu (PR)",
+    "Populacao": 13770,
+    "Posicao": 146
+  },
+  {
+    "Municipio": "Paraíso do Norte (PR)",
+    "Populacao": 13728,
+    "Posicao": 147
+  },
+  {
+    "Municipio": "Mallet (PR)",
+    "Populacao": 13681,
+    "Posicao": 148
+  },
+  {
+    "Municipio": "Mamborê (PR)",
+    "Populacao": 13551,
+    "Posicao": 149
+  },
+  {
+    "Municipio": "Peabiru (PR)",
+    "Populacao": 13494,
+    "Posicao": 150
+  },
+  {
+    "Municipio": "Assaí (PR)",
+    "Populacao": 13477,
+    "Posicao": 151
+  },
+  {
+    "Municipio": "Ivaí (PR)",
+    "Populacao": 13476,
+    "Posicao": 152
+  },
+  {
+    "Municipio": "Bocaiúva do Sul (PR)",
+    "Populacao": 13405,
+    "Posicao": 153
+  },
+  {
+    "Municipio": "Nova Prata do Iguaçu (PR)",
+    "Populacao": 13340,
+    "Posicao": 154
+  },
+  {
+    "Municipio": "Ribeirão do Pinhal (PR)",
+    "Populacao": 13158,
+    "Posicao": 155
+  },
+  {
+    "Municipio": "Nova Londrina (PR)",
+    "Populacao": 13074,
+    "Posicao": 156
+  },
+  {
+    "Municipio": "Palmital (PR)",
+    "Populacao": 12879,
+    "Posicao": 157
+  },
+  {
+    "Municipio": "Itapejara d'Oeste (PR)",
+    "Populacao": 12869,
+    "Posicao": 158
+  },
+  {
+    "Municipio": "Ribeirão Claro (PR)",
+    "Populacao": 12856,
+    "Posicao": 159
+  },
+  {
+    "Municipio": "Pérola (PR)",
+    "Populacao": 12389,
+    "Posicao": 160
+  },
+  {
+    "Municipio": "Engenheiro Beltrão (PR)",
+    "Populacao": 12347,
+    "Posicao": 161
+  },
+  {
+    "Municipio": "Joaquim Távora (PR)",
+    "Populacao": 12341,
+    "Posicao": 162
+  },
+  {
+    "Municipio": "Nova Laranjeiras (PR)",
+    "Populacao": 12298,
+    "Posicao": 163
+  },
+  {
+    "Municipio": "São João (PR)",
+    "Populacao": 12297,
+    "Posicao": 164
+  },
+  {
+    "Municipio": "Jardim Alegre (PR)",
+    "Populacao": 12138,
+    "Posicao": 165
+  },
+  {
+    "Municipio": "Itaipulândia (PR)",
+    "Populacao": 12116,
+    "Posicao": 166
+  },
+  {
+    "Municipio": "Jataizinho (PR)",
+    "Populacao": 11996,
+    "Posicao": 167
+  },
+  {
+    "Municipio": "Santa Fé (PR)",
+    "Populacao": 11730,
+    "Posicao": 168
+  },
+  {
+    "Municipio": "Cidade Gaúcha (PR)",
+    "Populacao": 11705,
+    "Posicao": 169
+  },
+  {
+    "Municipio": "Florestópolis (PR)",
+    "Populacao": 11653,
+    "Posicao": 170
+  },
+  {
+    "Municipio": "Floresta (PR)",
+    "Populacao": 11522,
+    "Posicao": 171
+  },
+  {
+    "Municipio": "Missal (PR)",
+    "Populacao": 11423,
+    "Posicao": 172
+  },
+  {
+    "Municipio": "Roncador (PR)",
+    "Populacao": 11339,
+    "Posicao": 173
+  },
+  {
+    "Municipio": "Porecatu (PR)",
+    "Populacao": 11271,
+    "Posicao": 174
+  },
+  {
+    "Municipio": "Céu Azul (PR)",
+    "Populacao": 11255,
+    "Posicao": 175
+  },
+  {
+    "Municipio": "Três Barras do Paraná (PR)",
+    "Populacao": 11157,
+    "Posicao": 176
+  },
+  {
+    "Municipio": "Moreira Sales (PR)",
+    "Populacao": 11043,
+    "Posicao": 177
+  },
+  {
+    "Municipio": "Jesuítas (PR)",
+    "Populacao": 10954,
+    "Posicao": 178
+  },
+  {
+    "Municipio": "Santa Mariana (PR)",
+    "Populacao": 10941,
+    "Posicao": 179
+  },
+  {
+    "Municipio": "Centenário do Sul (PR)",
+    "Populacao": 10903,
+    "Posicao": 180
+  },
+  {
+    "Municipio": "São Jerônimo da Serra (PR)",
+    "Populacao": 10884,
+    "Posicao": 181
+  },
+  {
+    "Municipio": "Iretama (PR)",
+    "Populacao": 10832,
+    "Posicao": 182
+  },
+  {
+    "Municipio": "Agudos do Sul (PR)",
+    "Populacao": 10770,
+    "Posicao": 183
+  },
+  {
+    "Municipio": "General Carneiro (PR)",
+    "Populacao": 10691,
+    "Posicao": 184
+  },
+  {
+    "Municipio": "Cantagalo (PR)",
+    "Populacao": 10672,
+    "Posicao": 185
+  },
+  {
+    "Municipio": "São João do Ivaí (PR)",
+    "Populacao": 10639,
+    "Posicao": 186
+  },
+  {
+    "Municipio": "Querência do Norte (PR)",
+    "Populacao": 10625,
+    "Posicao": 187
+  },
+  {
+    "Municipio": "Catanduvas (PR)",
+    "Populacao": 10621,
+    "Posicao": 188
+  },
+  {
+    "Municipio": "Barbosa Ferraz (PR)",
+    "Populacao": 10580,
+    "Posicao": 189
+  },
+  {
+    "Municipio": "Vitorino (PR)",
+    "Populacao": 10549,
+    "Posicao": 190
+  },
+  {
+    "Municipio": "Tamarana (PR)",
+    "Populacao": 10540,
+    "Posicao": 191
+  },
+  {
+    "Municipio": "Alvorada do Sul (PR)",
+    "Populacao": 10481,
+    "Posicao": 192
+  },
+  {
+    "Municipio": "Uraí (PR)",
+    "Populacao": 10308,
+    "Posicao": 193
+  },
+  {
+    "Municipio": "Primeiro de Maio (PR)",
+    "Populacao": 10064,
+    "Posicao": 194
+  },
+  {
+    "Municipio": "Cambira (PR)",
+    "Populacao": 10045,
+    "Posicao": 195
+  },
+  {
+    "Municipio": "Mariluz (PR)",
+    "Populacao": 9910,
+    "Posicao": 196
+  },
+  {
+    "Municipio": "Barracão (PR)",
+    "Populacao": 9903,
+    "Posicao": 197
+  },
+  {
+    "Municipio": "Santa Maria do Oeste (PR)",
+    "Populacao": 9869,
+    "Posicao": 198
+  },
+  {
+    "Municipio": "Alto Piquiri (PR)",
+    "Populacao": 9771,
+    "Posicao": 199
+  },
+  {
+    "Municipio": "Ventania (PR)",
+    "Populacao": 9760,
+    "Posicao": 200
+  },
+  {
+    "Municipio": "Mauá da Serra (PR)",
+    "Populacao": 9689,
+    "Posicao": 201
+  },
+  {
+    "Municipio": "Douradina (PR)",
+    "Populacao": 9631,
+    "Posicao": 202
+  },
+  {
+    "Municipio": "São Jorge d'Oeste (PR)",
+    "Populacao": 9587,
+    "Posicao": 203
+  },
+  {
+    "Municipio": "Inácio Martins (PR)",
+    "Populacao": 9555,
+    "Posicao": 204
+  },
+  {
+    "Municipio": "Paranacity (PR)",
+    "Populacao": 9549,
+    "Posicao": 205
+  },
+  {
+    "Municipio": "Teixeira Soares (PR)",
+    "Populacao": 9540,
+    "Posicao": 206
+  },
+  {
+    "Municipio": "Sabáudia (PR)",
+    "Populacao": 9511,
+    "Posicao": 207
+  },
+  {
+    "Municipio": "Japurá (PR)",
+    "Populacao": 9393,
+    "Posicao": 208
+  },
+  {
+    "Municipio": "Rondon (PR)",
+    "Populacao": 9255,
+    "Posicao": 209
+  },
+  {
+    "Municipio": "Icaraíma (PR)",
+    "Populacao": 9149,
+    "Posicao": 210
+  },
+  {
+    "Municipio": "Santa Isabel do Ivaí (PR)",
+    "Populacao": 9043,
+    "Posicao": 211
+  },
+  {
+    "Municipio": "Califórnia (PR)",
+    "Populacao": 8963,
+    "Posicao": 212
+  },
+  {
+    "Municipio": "Santa Cruz de Monte Castelo (PR)",
+    "Populacao": 8840,
+    "Posicao": 213
+  },
+  {
+    "Municipio": "Marilândia do Sul (PR)",
+    "Populacao": 8761,
+    "Posicao": 214
+  },
+  {
+    "Municipio": "Nova Santa Rosa (PR)",
+    "Populacao": 8581,
+    "Posicao": 215
+  },
+  {
+    "Municipio": "Francisco Alves (PR)",
+    "Populacao": 8573,
+    "Posicao": 216
+  },
+  {
+    "Municipio": "Tomazina (PR)",
+    "Populacao": 8523,
+    "Posicao": 217
+  },
+  {
+    "Municipio": "São Pedro do Ivaí (PR)",
+    "Populacao": 8514,
+    "Posicao": 218
+  },
+  {
+    "Municipio": "Congonhinhas (PR)",
+    "Populacao": 8445,
+    "Posicao": 219
+  },
+  {
+    "Municipio": "Quatiguá (PR)",
+    "Populacao": 8426,
+    "Posicao": 220
+  },
+  {
+    "Municipio": "Tupãssi (PR)",
+    "Populacao": 8208,
+    "Posicao": 221
+  },
+  {
+    "Municipio": "Vera Cruz do Oeste (PR)",
+    "Populacao": 8178,
+    "Posicao": 222
+  },
+  {
+    "Municipio": "Figueira (PR)",
+    "Populacao": 8129,
+    "Posicao": 223
+  },
+  {
+    "Municipio": "Verê (PR)",
+    "Populacao": 8077,
+    "Posicao": 224
+  },
+  {
+    "Municipio": "Tuneiras do Oeste (PR)",
+    "Populacao": 8067,
+    "Posicao": 225
+  },
+  {
+    "Municipio": "São Sebastião da Amoreira (PR)",
+    "Populacao": 8063,
+    "Posicao": 226
+  },
+  {
+    "Municipio": "Boa Vista da Aparecida (PR)",
+    "Populacao": 8023,
+    "Posicao": 227
+  },
+  {
+    "Municipio": "Guamiranga (PR)",
+    "Populacao": 7916,
+    "Posicao": 228
+  },
+  {
+    "Municipio": "Juranda (PR)",
+    "Populacao": 7899,
+    "Posicao": 229
+  },
+  {
+    "Municipio": "Borrazópolis (PR)",
+    "Populacao": 7818,
+    "Posicao": 230
+  },
+  {
+    "Municipio": "Formosa do Oeste (PR)",
+    "Populacao": 7763,
+    "Posicao": 231
+  },
+  {
+    "Municipio": "Campo do Tenente (PR)",
+    "Populacao": 7693,
+    "Posicao": 232
+  },
+  {
+    "Municipio": "Perobal (PR)",
+    "Populacao": 7599,
+    "Posicao": 233
+  },
+  {
+    "Municipio": "Marilena (PR)",
+    "Populacao": 7450,
+    "Posicao": 234
+  },
+  {
+    "Municipio": "Guaraqueçaba (PR)",
+    "Populacao": 7446,
+    "Posicao": 235
+  },
+  {
+    "Municipio": "Abatiá (PR)",
+    "Populacao": 7233,
+    "Posicao": 236
+  },
+  {
+    "Municipio": "Nova Fátima (PR)",
+    "Populacao": 7140,
+    "Posicao": 237
+  },
+  {
+    "Municipio": "Ouro Verde do Oeste (PR)",
+    "Populacao": 7102,
+    "Posicao": 238
+  },
+  {
+    "Municipio": "Antônio Olinto (PR)",
+    "Populacao": 7048,
+    "Posicao": 239
+  },
+  {
+    "Municipio": "Renascença (PR)",
+    "Populacao": 6945,
+    "Posicao": 240
+  },
+  {
+    "Municipio": "Nova Tebas (PR)",
+    "Populacao": 6852,
+    "Posicao": 241
+  },
+  {
+    "Municipio": "Maripá (PR)",
+    "Populacao": 6824,
+    "Posicao": 242
+  },
+  {
+    "Municipio": "Ivaté (PR)",
+    "Populacao": 6788,
+    "Posicao": 243
+  },
+  {
+    "Municipio": "Jussara (PR)",
+    "Populacao": 6786,
+    "Posicao": 244
+  },
+  {
+    "Municipio": "Sapopema (PR)",
+    "Populacao": 6778,
+    "Posicao": 245
+  },
+  {
+    "Municipio": "Guairaçá (PR)",
+    "Populacao": 6762,
+    "Posicao": 246
+  },
+  {
+    "Municipio": "Nova Cantu (PR)",
+    "Populacao": 6739,
+    "Posicao": 247
+  },
+  {
+    "Municipio": "São Carlos do Ivaí (PR)",
+    "Populacao": 6727,
+    "Posicao": 248
+  },
+  {
+    "Municipio": "São Jorge do Patrocínio (PR)",
+    "Populacao": 6690,
+    "Posicao": 249
+  },
+  {
+    "Municipio": "Pinhalão (PR)",
+    "Populacao": 6676,
+    "Posicao": 250
+  },
+  {
+    "Municipio": "Bom Sucesso (PR)",
+    "Populacao": 6674,
+    "Posicao": 251
+  },
+  {
+    "Municipio": "Luiziana (PR)",
+    "Populacao": 6659,
+    "Posicao": 252
+  },
+  {
+    "Municipio": "Doutor Camargo (PR)",
+    "Populacao": 6517,
+    "Posicao": 253
+  },
+  {
+    "Municipio": "Mariópolis (PR)",
+    "Populacao": 6506,
+    "Posicao": 254
+  },
+  {
+    "Municipio": "Reserva do Iguaçu (PR)",
+    "Populacao": 6493,
+    "Posicao": 255
+  },
+  {
+    "Municipio": "Goioxim (PR)",
+    "Populacao": 6469,
+    "Posicao": 256
+  },
+  {
+    "Municipio": "Santo Inácio (PR)",
+    "Populacao": 6463,
+    "Posicao": 257
+  },
+  {
+    "Municipio": "Paulo Frontin (PR)",
+    "Populacao": 6414,
+    "Posicao": 258
+  },
+  {
+    "Municipio": "Saudade do Iguaçu (PR)",
+    "Populacao": 6413,
+    "Posicao": 259
+  },
+  {
+    "Municipio": "Fernandes Pinheiro (PR)",
+    "Populacao": 6400,
+    "Posicao": 260
+  },
+  {
+    "Municipio": "Ibema (PR)",
+    "Populacao": 6343,
+    "Posicao": 261
+  },
+  {
+    "Municipio": "Adrianópolis (PR)",
+    "Populacao": 6319,
+    "Posicao": 262
+  },
+  {
+    "Municipio": "Tunas do Paraná (PR)",
+    "Populacao": 6304,
+    "Posicao": 263
+  },
+  {
+    "Municipio": "Boa Ventura de São Roque (PR)",
+    "Populacao": 6241,
+    "Posicao": 264
+  },
+  {
+    "Municipio": "Itambé (PR)",
+    "Populacao": 6228,
+    "Posicao": 265
+  },
+  {
+    "Municipio": "Pérola d'Oeste (PR)",
+    "Populacao": 6218,
+    "Posicao": 266
+  },
+  {
+    "Municipio": "Mercedes (PR)",
+    "Populacao": 6194,
+    "Posicao": 267
+  },
+  {
+    "Municipio": "Enéas Marques (PR)",
+    "Populacao": 6146,
+    "Posicao": 268
+  },
+  {
+    "Municipio": "São José da Boa Vista (PR)",
+    "Populacao": 6023,
+    "Posicao": 269
+  },
+  {
+    "Municipio": "Pato Bragado (PR)",
+    "Populacao": 6004,
+    "Posicao": 270
+  },
+  {
+    "Municipio": "Nova Olímpia (PR)",
+    "Populacao": 5982,
+    "Posicao": 271
+  },
+  {
+    "Municipio": "Maria Helena (PR)",
+    "Populacao": 5926,
+    "Posicao": 272
+  },
+  {
+    "Municipio": "Xambrê (PR)",
+    "Populacao": 5835,
+    "Posicao": 273
+  },
+  {
+    "Municipio": "Pranchita (PR)",
+    "Populacao": 5831,
+    "Posicao": 274
+  },
+  {
+    "Municipio": "Itambaracá (PR)",
+    "Populacao": 5819,
+    "Posicao": 275
+  },
+  {
+    "Municipio": "Janiópolis (PR)",
+    "Populacao": 5807,
+    "Posicao": 276
+  },
+  {
+    "Municipio": "Tapira (PR)",
+    "Populacao": 5807,
+    "Posicao": 277
+  },
+  {
+    "Municipio": "Nova Esperança do Sudoeste (PR)",
+    "Populacao": 5783,
+    "Posicao": 278
+  },
+  {
+    "Municipio": "Doutor Ulysses (PR)",
+    "Populacao": 5744,
+    "Posicao": 279
+  },
+  {
+    "Municipio": "São Pedro do Iguaçu (PR)",
+    "Populacao": 5730,
+    "Posicao": 280
+  },
+  {
+    "Municipio": "Paula Freitas (PR)",
+    "Populacao": 5706,
+    "Posicao": 281
+  },
+  {
+    "Municipio": "Iguaraçu (PR)",
+    "Populacao": 5693,
+    "Posicao": 282
+  },
+  {
+    "Municipio": "Jaboti (PR)",
+    "Populacao": 5655,
+    "Posicao": 283
+  },
+  {
+    "Municipio": "Sertaneja (PR)",
+    "Populacao": 5654,
+    "Posicao": 284
+  },
+  {
+    "Municipio": "Santana do Itararé (PR)",
+    "Populacao": 5646,
+    "Posicao": 285
+  },
+  {
+    "Municipio": "São João do Caiuá (PR)",
+    "Populacao": 5607,
+    "Posicao": 286
+  },
+  {
+    "Municipio": "Grandes Rios (PR)",
+    "Populacao": 5527,
+    "Posicao": 287
+  },
+  {
+    "Municipio": "Laranjal (PR)",
+    "Populacao": 5525,
+    "Posicao": 288
+  },
+  {
+    "Municipio": "Rosário do Ivaí (PR)",
+    "Populacao": 5484,
+    "Posicao": 289
+  },
+  {
+    "Municipio": "Coronel Domingos Soares (PR)",
+    "Populacao": 5427,
+    "Posicao": 290
+  },
+  {
+    "Municipio": "São Tomé (PR)",
+    "Populacao": 5282,
+    "Posicao": 291
+  },
+  {
+    "Municipio": "Lindoeste (PR)",
+    "Populacao": 5217,
+    "Posicao": 292
+  },
+  {
+    "Municipio": "Salto do Itararé (PR)",
+    "Populacao": 5214,
+    "Posicao": 293
+  },
+  {
+    "Municipio": "São Jorge do Ivaí (PR)",
+    "Populacao": 5170,
+    "Posicao": 294
+  },
+  {
+    "Municipio": "Serranópolis do Iguaçu (PR)",
+    "Populacao": 5161,
+    "Posicao": 295
+  },
+  {
+    "Municipio": "Diamante do Norte (PR)",
+    "Populacao": 5139,
+    "Posicao": 296
+  },
+  {
+    "Municipio": "Japira (PR)",
+    "Populacao": 5054,
+    "Posicao": 297
+  },
+  {
+    "Municipio": "Quinta do Sol (PR)",
+    "Populacao": 5052,
+    "Posicao": 298
+  },
+  {
+    "Municipio": "Tamboara (PR)",
+    "Populacao": 4986,
+    "Posicao": 299
+  },
+  {
+    "Municipio": "Lupionópolis (PR)",
+    "Populacao": 4929,
+    "Posicao": 300
+  },
+  {
+    "Municipio": "Foz do Jordão (PR)",
+    "Populacao": 4893,
+    "Posicao": 301
+  },
+  {
+    "Municipio": "Espigão Alto do Iguaçu (PR)",
+    "Populacao": 4880,
+    "Posicao": 302
+  },
+  {
+    "Municipio": "Lunardelli (PR)",
+    "Populacao": 4864,
+    "Posicao": 303
+  },
+  {
+    "Municipio": "Guapirama (PR)",
+    "Populacao": 4857,
+    "Posicao": 304
+  },
+  {
+    "Municipio": "Floraí (PR)",
+    "Populacao": 4805,
+    "Posicao": 305
+  },
+  {
+    "Municipio": "Honório Serpa (PR)",
+    "Populacao": 4803,
+    "Posicao": 306
+  },
+  {
+    "Municipio": "Marumbi (PR)",
+    "Populacao": 4780,
+    "Posicao": 307
+  },
+  {
+    "Municipio": "Entre Rios do Oeste (PR)",
+    "Populacao": 4770,
+    "Posicao": 308
+  },
+  {
+    "Municipio": "Braganey (PR)",
+    "Populacao": 4745,
+    "Posicao": 309
+  },
+  {
+    "Municipio": "Guaraci (PR)",
+    "Populacao": 4743,
+    "Posicao": 310
+  },
+  {
+    "Municipio": "Lobato (PR)",
+    "Populacao": 4707,
+    "Posicao": 311
+  },
+  {
+    "Municipio": "Amaporã (PR)",
+    "Populacao": 4688,
+    "Posicao": 312
+  },
+  {
+    "Municipio": "Quatro Pontes (PR)",
+    "Populacao": 4672,
+    "Posicao": 313
+  },
+  {
+    "Municipio": "Kaloré (PR)",
+    "Populacao": 4666,
+    "Posicao": 314
+  },
+  {
+    "Municipio": "Boa Esperança (PR)",
+    "Populacao": 4595,
+    "Posicao": 315
+  },
+  {
+    "Municipio": "Cafezal do Sul (PR)",
+    "Populacao": 4580,
+    "Posicao": 316
+  },
+  {
+    "Municipio": "Indianópolis (PR)",
+    "Populacao": 4544,
+    "Posicao": 317
+  },
+  {
+    "Municipio": "Cruzeiro do Sul (PR)",
+    "Populacao": 4543,
+    "Posicao": 318
+  },
+  {
+    "Municipio": "Itaguajé (PR)",
+    "Populacao": 4530,
+    "Posicao": 319
+  },
+  {
+    "Municipio": "Diamante D'Oeste (PR)",
+    "Populacao": 4513,
+    "Posicao": 320
+  },
+  {
+    "Municipio": "Marquinho (PR)",
+    "Populacao": 4491,
+    "Posicao": 321
+  },
+  {
+    "Municipio": "Fênix (PR)",
+    "Populacao": 4488,
+    "Posicao": 322
+  },
+  {
+    "Municipio": "Flor da Serra do Sul (PR)",
+    "Populacao": 4342,
+    "Posicao": 323
+  },
+  {
+    "Municipio": "Nova Santa Bárbara (PR)",
+    "Populacao": 4308,
+    "Posicao": 324
+  },
+  {
+    "Municipio": "Presidente Castelo Branco (PR)",
+    "Populacao": 4304,
+    "Posicao": 325
+  },
+  {
+    "Municipio": "Ramilândia (PR)",
+    "Populacao": 4279,
+    "Posicao": 326
+  },
+  {
+    "Municipio": "Cruzeiro do Iguaçu (PR)",
+    "Populacao": 4129,
+    "Posicao": 327
+  },
+  {
+    "Municipio": "Quarto Centenário (PR)",
+    "Populacao": 4127,
+    "Posicao": 328
+  },
+  {
+    "Municipio": "Planaltina do Paraná (PR)",
+    "Populacao": 4125,
+    "Posicao": 329
+  },
+  {
+    "Municipio": "Bela Vista da Caroba (PR)",
+    "Populacao": 4122,
+    "Posicao": 330
+  },
+  {
+    "Municipio": "Salgado Filho (PR)",
+    "Populacao": 4090,
+    "Posicao": 331
+  },
+  {
+    "Municipio": "Bom Jesus do Sul (PR)",
+    "Populacao": 4072,
+    "Posicao": 332
+  },
+  {
+    "Municipio": "Porto Amazonas (PR)",
+    "Populacao": 4072,
+    "Posicao": 333
+  },
+  {
+    "Municipio": "Munhoz de Melo (PR)",
+    "Populacao": 4057,
+    "Posicao": 334
+  },
+  {
+    "Municipio": "Atalaia (PR)",
+    "Populacao": 4046,
+    "Posicao": 335
+  },
+  {
+    "Municipio": "São José das Palmeiras (PR)",
+    "Populacao": 4031,
+    "Posicao": 336
+  },
+  {
+    "Municipio": "Campo Bonito (PR)",
+    "Populacao": 3997,
+    "Posicao": 337
+  },
+  {
+    "Municipio": "Lidianópolis (PR)",
+    "Populacao": 3987,
+    "Posicao": 338
+  },
+  {
+    "Municipio": "Campina do Simão (PR)",
+    "Populacao": 3954,
+    "Posicao": 339
+  },
+  {
+    "Municipio": "Brasilândia do Sul (PR)",
+    "Populacao": 3861,
+    "Posicao": 340
+  },
+  {
+    "Municipio": "Rio Branco do Ivaí (PR)",
+    "Populacao": 3841,
+    "Posicao": 341
+  },
+  {
+    "Municipio": "Virmond (PR)",
+    "Populacao": 3828,
+    "Posicao": 342
+  },
+  {
+    "Municipio": "Prado Ferreira (PR)",
+    "Populacao": 3816,
+    "Posicao": 343
+  },
+  {
+    "Municipio": "Corumbataí do Sul (PR)",
+    "Populacao": 3770,
+    "Posicao": 344
+  },
+  {
+    "Municipio": "Leópolis (PR)",
+    "Populacao": 3725,
+    "Posicao": 345
+  },
+  {
+    "Municipio": "Nossa Senhora das Graças (PR)",
+    "Populacao": 3669,
+    "Posicao": 346
+  },
+  {
+    "Municipio": "Santa Lúcia (PR)",
+    "Populacao": 3638,
+    "Posicao": 347
+  },
+  {
+    "Municipio": "Itaúna do Sul (PR)",
+    "Populacao": 3607,
+    "Posicao": 348
+  },
+  {
+    "Municipio": "Arapuã (PR)",
+    "Populacao": 3573,
+    "Posicao": 349
+  },
+  {
+    "Municipio": "Porto Vitória (PR)",
+    "Populacao": 3515,
+    "Posicao": 350
+  },
+  {
+    "Municipio": "Sulina (PR)",
+    "Populacao": 3498,
+    "Posicao": 351
+  },
+  {
+    "Municipio": "Altamira do Paraná (PR)",
+    "Populacao": 3496,
+    "Posicao": 352
+  },
+  {
+    "Municipio": "Conselheiro Mairinck (PR)",
+    "Populacao": 3474,
+    "Posicao": 353
+  },
+  {
+    "Municipio": "Rancho Alegre (PR)",
+    "Populacao": 3472,
+    "Posicao": 354
+  },
+  {
+    "Municipio": "Jundiaí do Sul (PR)",
+    "Populacao": 3372,
+    "Posicao": 355
+  },
+  {
+    "Municipio": "Porto Rico (PR)",
+    "Populacao": 3370,
+    "Posicao": 356
+  },
+  {
+    "Municipio": "Santa Mônica (PR)",
+    "Populacao": 3361,
+    "Posicao": 357
+  },
+  {
+    "Municipio": "Santa Amélia (PR)",
+    "Populacao": 3358,
+    "Posicao": 358
+  },
+  {
+    "Municipio": "Ângulo (PR)",
+    "Populacao": 3357,
+    "Posicao": 359
+  },
+  {
+    "Municipio": "Santa Cecília do Pavão (PR)",
+    "Populacao": 3357,
+    "Posicao": 360
+  },
+  {
+    "Municipio": "Nova América da Colina (PR)",
+    "Populacao": 3286,
+    "Posicao": 361
+  },
+  {
+    "Municipio": "Mato Rico (PR)",
+    "Populacao": 3249,
+    "Posicao": 362
+  },
+  {
+    "Municipio": "Bom Sucesso do Sul (PR)",
+    "Populacao": 3244,
+    "Posicao": 363
+  },
+  {
+    "Municipio": "Novo Itacolomi (PR)",
+    "Populacao": 3227,
+    "Posicao": 364
+  },
+  {
+    "Municipio": "Rio Bom (PR)",
+    "Populacao": 3214,
+    "Posicao": 365
+  },
+  {
+    "Municipio": "Ourizona (PR)",
+    "Populacao": 3193,
+    "Posicao": 366
+  },
+  {
+    "Municipio": "Diamante do Sul (PR)",
+    "Populacao": 3147,
+    "Posicao": 367
+  },
+  {
+    "Municipio": "Pitangueiras (PR)",
+    "Populacao": 3141,
+    "Posicao": 368
+  },
+  {
+    "Municipio": "Alto Paraíso (PR)",
+    "Populacao": 3067,
+    "Posicao": 369
+  },
+  {
+    "Municipio": "Porto Barreiro (PR)",
+    "Populacao": 3057,
+    "Posicao": 370
+  },
+  {
+    "Municipio": "Farol (PR)",
+    "Populacao": 2994,
+    "Posicao": 371
+  },
+  {
+    "Municipio": "Anahy (PR)",
+    "Populacao": 2971,
+    "Posicao": 372
+  },
+  {
+    "Municipio": "Godoy Moreira (PR)",
+    "Populacao": 2911,
+    "Posicao": 373
+  },
+  {
+    "Municipio": "Barra do Jacaré (PR)",
+    "Populacao": 2872,
+    "Posicao": 374
+  },
+  {
+    "Municipio": "Cruzmaltina (PR)",
+    "Populacao": 2870,
+    "Posicao": 375
+  },
+  {
+    "Municipio": "Pinhal de São Bento (PR)",
+    "Populacao": 2805,
+    "Posicao": 376
+  },
+  {
+    "Municipio": "Manfrinópolis (PR)",
+    "Populacao": 2790,
+    "Posicao": 377
+  },
+  {
+    "Municipio": "São Pedro do Paraná (PR)",
+    "Populacao": 2726,
+    "Posicao": 378
+  },
+  {
+    "Municipio": "Flórida (PR)",
+    "Populacao": 2711,
+    "Posicao": 379
+  },
+  {
+    "Municipio": "Ivatuba (PR)",
+    "Populacao": 2685,
+    "Posicao": 380
+  },
+  {
+    "Municipio": "Cafeara (PR)",
+    "Populacao": 2648,
+    "Posicao": 381
+  },
+  {
+    "Municipio": "Rancho Alegre D'Oeste (PR)",
+    "Populacao": 2623,
+    "Posicao": 382
+  },
+  {
+    "Municipio": "Inajá (PR)",
+    "Populacao": 2481,
+    "Posicao": 383
+  },
+  {
+    "Municipio": "Santo Antônio do Caiuá (PR)",
+    "Populacao": 2474,
+    "Posicao": 384
+  },
+  {
+    "Municipio": "Boa Esperança do Iguaçu (PR)",
+    "Populacao": 2421,
+    "Posicao": 385
+  },
+  {
+    "Municipio": "Paranapoema (PR)",
+    "Populacao": 2352,
+    "Posicao": 386
+  },
+  {
+    "Municipio": "Ariranha do Ivaí (PR)",
+    "Populacao": 2351,
+    "Posicao": 387
+  },
+  {
+    "Municipio": "Iracema do Oeste (PR)",
+    "Populacao": 2328,
+    "Posicao": 388
+  },
+  {
+    "Municipio": "Mirador (PR)",
+    "Populacao": 2248,
+    "Posicao": 389
+  },
+  {
+    "Municipio": "Guaporema (PR)",
+    "Populacao": 2210,
+    "Posicao": 390
+  },
+  {
+    "Municipio": "São Manoel do Paraná (PR)",
+    "Populacao": 2176,
+    "Posicao": 391
+  },
+  {
+    "Municipio": "Iguatu (PR)",
+    "Populacao": 2156,
+    "Posicao": 392
+  },
+  {
+    "Municipio": "Uniflor (PR)",
+    "Populacao": 2106,
+    "Posicao": 393
+  },
+  {
+    "Municipio": "Santo Antônio do Paraíso (PR)",
+    "Populacao": 2088,
+    "Posicao": 394
+  },
+  {
+    "Municipio": "Miraselva (PR)",
+    "Populacao": 2017,
+    "Posicao": 395
+  },
+  {
+    "Municipio": "Esperança Nova (PR)",
+    "Populacao": 1852,
+    "Posicao": 396
+  },
+  {
+    "Municipio": "Santa Inês (PR)",
+    "Populacao": 1745,
+    "Posicao": 397
+  },
+  {
+    "Municipio": "Jardim Olinda (PR)",
+    "Populacao": 1349,
+    "Posicao": 398
+  },
+  {
+    "Municipio": "Nova Aliança do Ivaí (PR)",
+    "Populacao": 1322,
+    "Posicao": 399
+  }
+]
